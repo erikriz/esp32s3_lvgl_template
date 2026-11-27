@@ -1,4 +1,5 @@
 #include "bsp_battery.h"
+#include <math.h>
 
 #include "esp_adc/adc_oneshot.h"
 #include "esp_adc/adc_cali.h"
@@ -96,20 +97,26 @@ void bsp_battery_init(void)
 
 void bsp_battery_get_voltage(float *voltage, uint16_t *adc_value)
 {
-    int adc_raw;
-    int voltage_int;
-    
-    ESP_ERROR_CHECK(adc_oneshot_read(adc1_handle, BSP_BATTERY_ADC_CHANNEL, &adc_raw));
-    
-    // ESP_LOGI(TAG, "ADC%d Channel[%d] Raw Data: %d", ADC_UNIT_1 + 1, BSP_BATTERY_ADC_CHANNEL, adc_raw);
-    if (do_calibration1_chan0)
-    {
-        ESP_ERROR_CHECK(adc_cali_raw_to_voltage(adc1_cali_chan0_handle, adc_raw, &voltage_int));
-        *voltage = (voltage_int / 1000.0f) * 3.0; 
+    (void)bsp_battery_read_voltage(voltage, adc_value);
+}
 
-        if (adc_value)
-        {
-            *adc_value = adc_raw;
-        }   
-    }
+esp_err_t bsp_battery_read_voltage(float *voltage, uint16_t *adc_value)
+{
+    if (!voltage) return ESP_ERR_INVALID_ARG;
+    *voltage = NAN;
+    if (adc_value) *adc_value = 0;
+    if (!adc1_handle) return ESP_ERR_INVALID_STATE;
+
+    int adc_raw;
+    esp_err_t err = adc_oneshot_read(adc1_handle, BSP_BATTERY_ADC_CHANNEL, &adc_raw);
+    if (err != ESP_OK) return err;
+    if (adc_value) *adc_value = (uint16_t)adc_raw;
+    if (!do_calibration1_chan0) return ESP_ERR_NOT_SUPPORTED;
+
+    int millivolts;
+    err = adc_cali_raw_to_voltage(adc1_cali_chan0_handle, adc_raw, &millivolts);
+    if (err != ESP_OK) return err;
+    /* Board voltage divider, same ratio as the template BSP. */
+    *voltage = millivolts * 3.0f / 1000.0f;
+    return ESP_OK;
 }
