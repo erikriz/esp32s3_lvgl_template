@@ -6,8 +6,8 @@ extern "C" {
 #endif
 
 /**
- * Bootstrap the UI layer. Calls ui_init() (Squareline), then registers
- * screen lifecycle callbacks and starts the 20 ms step timer.
+ * Schedule one LVGL callback to build the assignment screens and start
+ * their lifecycle engine. The demo/SquareLine export remains untouched.
  *
  * Must be called with the LVGL port lock held.
  */
