@@ -24,7 +24,7 @@ void bsp_display_init(void)
     buscfg.miso_io_num = BSP_PIN_LCD_MISO;
     buscfg.quadwp_io_num = -1;
     buscfg.quadhd_io_num = -1;
-    buscfg.max_transfer_sz = BSP_LCD_H_RES * BSP_LCD_DRAW_BUFF_HEIGHT;
+    buscfg.max_transfer_sz = BSP_LCD_H_RES * BSP_LCD_DRAW_BUFF_HEIGHT * sizeof(uint16_t);
     ESP_ERROR_CHECK(spi_bus_initialize(BSP_SPI_HOST, &buscfg, SPI_DMA_CH_AUTO));
 
     ESP_LOGI(TAG, "Install panel IO");
@@ -41,6 +41,9 @@ void bsp_display_init(void)
     esp_lcd_panel_dev_config_t panel_config = {
         .reset_gpio_num = BSP_PIN_LCD_RST,
         .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB,
+        /* LVGL 8 RGB565 buffers have LV_COLOR_16_SWAP=0. Ask the ST7789
+         * to accept little-endian pixels instead of swapping each frame. */
+        .data_endian = LCD_RGB_DATA_ENDIAN_LITTLE,
         .bits_per_pixel = 16,
     };
     ESP_LOGI(TAG, "Install ST7789 panel driver");
@@ -94,7 +97,7 @@ void bsp_display_set_brightness(uint8_t brightness)
     uint32_t duty = (brightness * (LCD_BL_LEDC_DUTY - 1)) / 100;
     ESP_ERROR_CHECK(ledc_set_duty(LCD_BL_LEDC_MODE, LCD_BL_LEDC_CHANNEL, duty));
     ESP_ERROR_CHECK(ledc_update_duty(LCD_BL_LEDC_MODE, LCD_BL_LEDC_CHANNEL));
-    ESP_LOGI(TAG, "LCD brightness set to %d%%", brightness);
+    ESP_LOGD(TAG, "LCD brightness set to %d%%", brightness);
 }
 
 uint8_t bsp_display_get_brightness(void)
