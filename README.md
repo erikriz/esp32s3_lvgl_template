@@ -1,5 +1,9 @@
 # ESP32-S3 LVGL Template
 
+> **Entrega — Asignacion 2:** gestos, boton BOOT, brillo y ajustes.
+> Ver [implementacion y validacion](ENTREGA_02.md). Compilada con ESP-IDF 5.2;
+> pruebas de UI aprobadas. Falta comprobar el firmware en la placa fisica.
+
 Plantilla para el desarrollo de interfaces gráficas con LVGL en la placa **Waveshare ESP32-S3-Touch-LCD-2** ([ficha técnica](https://docs.waveshare.com/ESP32-S3-Touch-LCD-2)).
 
 Diseñada para que el flujo de trabajo sea simple:

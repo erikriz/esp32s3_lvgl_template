@@ -44,6 +44,8 @@ persistente, cola/keypad de BOOT, estados, brillo, defaults, timeout y despertar
 El firmware lee los perifericos reales. Se mantienen LVGL 8.4.0 y las versiones
 de `dependencies.lock`; flash 16 MB y tabla `partitions.csv`.
 
+Validacion realizada: compilacion ESP-IDF 5.2 correcta y **1/1 test aprobado**.
+
 Para cargar en Windows con esptool 4.7.0 (cambiar COM3):
 
 ```powershell
