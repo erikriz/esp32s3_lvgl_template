@@ -1,0 +1,11 @@
+#pragma once
+#include <assert.h>
+#include <stddef.h>
+#include <stdint.h>
+#define pdTRUE 1
+#define pdFALSE 0
+#define pdPASS 1
+#define configASSERT(x) assert(x)
+#define pdMS_TO_TICKS(x) (x)
+typedef unsigned TickType_t;
+typedef void *TaskHandle_t;
