@@ -29,6 +29,7 @@ void disp_timeout_set_off_ms(uint32_t timeout_ms);
 
 /** Returns true if the display is currently on. */
 bool disp_is_on(void);
+void disp_timeout_wake(void);
 
 /**
  * Tick function — evaluate inactivity timers and react.

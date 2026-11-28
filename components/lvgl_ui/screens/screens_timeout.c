@@ -3,6 +3,7 @@
 #include "bsp_display.h"
 #include "lvgl.h"
 #include "esp_log.h"
+#include "ui_controls.h"
 
 static const char *TAG = "screens_timeout";
 
@@ -27,6 +28,13 @@ bool disp_is_on(void)
     return s_display_on;
 }
 
+void disp_timeout_wake(void)
+{
+    s_display_on = true;
+    bsp_display_set_brightness((uint8_t)ui_controls_get_brightness());
+    lv_disp_trig_activity(lv_disp_get_default());
+}
+
 void disp_timeout_step(void)
 {
     uint32_t inactive_ms = lv_disp_get_inactive_time(lv_disp_get_default());
@@ -34,8 +42,7 @@ void disp_timeout_step(void)
     if (!s_display_on) {
         /* Any new activity wakes the display */
         if (inactive_ms < 100) {
-            s_display_on = true;
-            bsp_display_set_brightness(100);
+            disp_timeout_wake();
             ESP_LOGD(TAG, "display on");
         }
         return;

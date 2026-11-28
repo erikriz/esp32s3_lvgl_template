@@ -3,6 +3,8 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "esp_log.h"
+#include "esp_err.h"
+#include "ui_controls.h"
 
 #define UPDATE_QUEUE_DEPTH 16
 
@@ -22,14 +24,10 @@ static QueueHandle_t s_queue = NULL;
 
 typedef void (*handler_fn_t)(void *data);
 
-/* Placeholder — remove when UI_UPDATE_MAX has real commands */
-#if UI_UPDATE_MAX == 0
-static const handler_fn_t s_handlers[] = { NULL };
-#else
+static void handle_button(void *data) { (void)data; ui_controls_deliver_button(); }
 static const handler_fn_t s_handlers[UI_UPDATE_MAX] = {
-    /* [UI_UPDATE_TEMPERATURE] = handle_temperature, */
+    [UI_UPDATE_BUTTON] = handle_button,
 };
-#endif
 
 /* ------------------------------------------------------------------ */
 
@@ -41,7 +39,7 @@ void ui_update_init(void)
 
 void ui_update_cmd(ui_update_cmd_t cmd, void *data)
 {
-    if (!s_queue) return;
+    if (!s_queue || (unsigned)cmd >= UI_UPDATE_MAX) return;
     ui_cmd_msg_t msg = { .cmd = cmd, .data = data };
     if (xQueueSend(s_queue, &msg, 0) != pdTRUE) {
         ESP_LOGW(TAG, "queue full, dropping cmd %d", (int)cmd);
@@ -53,7 +51,7 @@ void ui_update_screens(void)
     if (!s_queue) return;
     ui_cmd_msg_t msg;
     while (xQueueReceive(s_queue, &msg, 0) == pdTRUE) {
-        if (msg.cmd < UI_UPDATE_MAX && s_handlers[msg.cmd]) {
+        if ((unsigned)msg.cmd < UI_UPDATE_MAX && s_handlers[msg.cmd]) {
             s_handlers[msg.cmd](msg.data);
         }
     }

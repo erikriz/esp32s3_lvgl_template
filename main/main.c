@@ -4,6 +4,8 @@
 #include "bsp_display.h"
 #include "bsp_touch.h"
 #include "bsp_lvgl.h"
+#include "bsp_metrics.h"
+#include "esp_log.h"
 
 #include "lvgl_ui.h"
 
@@ -16,6 +18,8 @@ void app_main(void) {
     ESP_ERROR_CHECK(bsp_lvgl_init());
     bsp_display_brightness_init();
     bsp_display_set_brightness(100);
+    esp_err_t metrics_err = bsp_metrics_init();
+    if (metrics_err != ESP_OK) ESP_LOGW("main", "Temperature unavailable: %s", esp_err_to_name(metrics_err));
     // Always take LVGL mutex before doing anything with LVGL
     if (lvgl_port_lock(0)) {
         lvgl_ui_start();
