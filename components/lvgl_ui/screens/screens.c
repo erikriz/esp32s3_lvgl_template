@@ -1,6 +1,9 @@
 #include "screens.h"
-#include "scr_main.h"
-#include "ui.h"             /* Squareline export — screen object declarations */
+#include "scr_meter.h"
+#include "scr_chart.h"
+#include "scr_history.h"
+#include "scr_settings.h"
+#include "monitor_widgets.h"
 #include "esp_log.h"
 
 static const char *TAG = "screens";
@@ -18,7 +21,10 @@ static const char *TAG = "screens";
  * Squareline declares in its generated header (e.g. &ui_Screen1).
  */
 static const screen_config_t screen_configs[SCREEN_MAX] = {
-    [SCREEN_MAIN] = SCREEN_REGISTER("Main", ui_scrMain, main),
+    [SCREEN_MAIN] = SCREEN_REGISTER("Meter", scr_meter_root, meter),
+    [SCREEN_CHART] = SCREEN_REGISTER("Chart", scr_chart_root, chart),
+    [SCREEN_HISTORY] = SCREEN_REGISTER("History", scr_history_root, history),
+    [SCREEN_SETTINGS] = SCREEN_REGISTER("Settings", scr_settings_root, settings),
 };
 
 static ui_screens_t s_active_screen = SCREEN_MAX; /* SCREEN_MAX = "unknown" */
@@ -75,6 +81,7 @@ void ui_screens_step(void)
             }
         }
         s_active_screen = current;
+        monitor_navigation_sync();
     }
 
     /* Drive active screen */

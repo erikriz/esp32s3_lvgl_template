@@ -16,9 +16,8 @@
  *   3. Register it in the s_handlers[] table.
  */
 typedef enum {
-    /* Add application-specific commands here, e.g.: */
-    /* UI_UPDATE_TEMPERATURE, */
-    /* UI_UPDATE_CONNECTION,  */
+    UI_UPDATE_TEMPERATURA,
+    UI_UPDATE_SENSOR_ERROR,
     UI_UPDATE_MAX
 } ui_update_cmd_t;
 
@@ -26,7 +25,7 @@ typedef enum {
 void ui_update_init(void);
 
 /**
- * Enqueue a UI update command from any task / ISR context.
+ * Enqueue a UI update command from task context (not from an ISR).
  * data interpretation is command-specific; cast to/from (void*)(uintptr_t).
  */
 void ui_update_cmd(ui_update_cmd_t cmd, void *data);

@@ -3,6 +3,9 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "esp_log.h"
+#include "esp_err.h"
+#include "esp_timer.h"
+#include "telemetry.h"
 
 #define UPDATE_QUEUE_DEPTH 16
 
@@ -22,14 +25,15 @@ static QueueHandle_t s_queue = NULL;
 
 typedef void (*handler_fn_t)(void *data);
 
-/* Placeholder — remove when UI_UPDATE_MAX has real commands */
-#if UI_UPDATE_MAX == 0
-static const handler_fn_t s_handlers[] = { NULL };
-#else
+static void handle_temperature(void *data)
+{
+    telemetry_accept((int32_t)(intptr_t)data,(uint64_t)esp_timer_get_time()/1000);
+}
+static void handle_sensor_error(void *data) { (void)data;telemetry_sensor_error(); }
 static const handler_fn_t s_handlers[UI_UPDATE_MAX] = {
-    /* [UI_UPDATE_TEMPERATURE] = handle_temperature, */
+    [UI_UPDATE_TEMPERATURA] = handle_temperature,
+    [UI_UPDATE_SENSOR_ERROR] = handle_sensor_error,
 };
-#endif
 
 /* ------------------------------------------------------------------ */
 
@@ -41,7 +45,7 @@ void ui_update_init(void)
 
 void ui_update_cmd(ui_update_cmd_t cmd, void *data)
 {
-    if (!s_queue) return;
+    if (!s_queue || (unsigned)cmd >= UI_UPDATE_MAX) return;
     ui_cmd_msg_t msg = { .cmd = cmd, .data = data };
     if (xQueueSend(s_queue, &msg, 0) != pdTRUE) {
         ESP_LOGW(TAG, "queue full, dropping cmd %d", (int)cmd);
@@ -50,10 +54,11 @@ void ui_update_cmd(ui_update_cmd_t cmd, void *data)
 
 void ui_update_screens(void)
 {
+    telemetry_assert_ui_context();
     if (!s_queue) return;
     ui_cmd_msg_t msg;
     while (xQueueReceive(s_queue, &msg, 0) == pdTRUE) {
-        if (msg.cmd < UI_UPDATE_MAX && s_handlers[msg.cmd]) {
+        if ((unsigned)msg.cmd < UI_UPDATE_MAX && s_handlers[msg.cmd]) {
             s_handlers[msg.cmd](msg.data);
         }
     }
